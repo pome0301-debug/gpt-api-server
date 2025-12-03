@@ -1,0 +1,322 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GPT Task Management API",
+    "description": "プロジェクト・要件・タスクを管理するためのGPT専用API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://gpt-api-server-pi.vercel.app"
+    }
+  ],
+  "paths": {
+    "/api/gpt/projects": {
+      "post": {
+        "operationId": "createProject",
+        "summary": "プロジェクトを作成する",
+        "description": "新しいプロジェクト（会話単位）を作成します",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "プロジェクト作成成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProjectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "リクエストが不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "認証エラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gpt/requirements/upsert": {
+      "post": {
+        "operationId": "upsertRequirement",
+        "summary": "要件マスタを保存・更新する",
+        "description": "プロジェクトに紐づく要件マスタをupsertします。同じproject_idに対して呼ばれた場合は更新されます。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertRequirementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "要件マスタ保存成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpsertRequirementResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "リクエストが不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "認証エラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gpt/tasks": {
+      "post": {
+        "operationId": "createTask",
+        "summary": "タスクを追加する",
+        "description": "プロジェクトに紐づくタスクを追加します",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "タスク作成成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateTaskResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "リクエストが不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "認証エラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateProjectRequest": {
+        "type": "object",
+        "required": ["key"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "プロジェクトの識別キー（例: \"1\", \"task-gpt-01\"）"
+          },
+          "name": {
+            "type": "string",
+            "description": "プロジェクト名（会話のタイトルなど）"
+          }
+        }
+      },
+      "CreateProjectResponse": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "作成されたプロジェクトのID"
+          },
+          "key": {
+            "type": "string",
+            "description": "プロジェクトの識別キー"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "プロジェクト名"
+          }
+        }
+      },
+      "UpsertRequirementRequest": {
+        "type": "object",
+        "required": ["projectId", "summary"],
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "紐づくプロジェクトのID"
+          },
+          "title": {
+            "type": "string",
+            "description": "要件のタイトル"
+          },
+          "summary": {
+            "type": "string",
+            "description": "要件の概要・まとめテキスト"
+          },
+          "status": {
+            "type": "string",
+            "description": "ステータス（デフォルト: in_progress）"
+          }
+        }
+      },
+      "UpsertRequirementResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "要件マスタのID"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "紐づくプロジェクトのID"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "description": "要件のタイトル"
+          },
+          "status": {
+            "type": "string",
+            "nullable": true,
+            "description": "ステータス"
+          }
+        }
+      },
+      "CreateTaskRequest": {
+        "type": "object",
+        "required": ["projectId", "title"],
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "紐づくプロジェクトのID"
+          },
+          "title": {
+            "type": "string",
+            "description": "タスクのタイトル"
+          },
+          "description": {
+            "type": "string",
+            "description": "タスクの詳細説明"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["todo", "doing", "done"],
+            "description": "ステータス（デフォルト: todo）"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "description": "期限日（YYYY-MM-DD形式）"
+          }
+        }
+      },
+      "CreateTaskResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "作成されたタスクのID"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "紐づくプロジェクトのID"
+          },
+          "title": {
+            "type": "string",
+            "description": "タスクのタイトル"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["todo", "doing", "done"],
+            "description": "ステータス"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "エラーメッセージ"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-internal-token",
+        "description": "GPT専用内部APIトークン"
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}
